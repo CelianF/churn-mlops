@@ -13,6 +13,11 @@ dependencies = [
     "scikit-learn>=1.5",
 ]                  # filled in by "uv add" in the next command
 
+[project.optional-dependencies]
+train = [
+    "dvc>=3.50",
+]
+
 # How to build the package: uv installs it in the environment ("editable"), so
 # "import churn" works from anywhere, with the code changes visible immediately.
 [build-system]

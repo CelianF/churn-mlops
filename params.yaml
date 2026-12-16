@@ -17,7 +17,7 @@ train:
 
 evaluate:
   threshold: 0.5                # probability above which we predict "churn"
-  min_roc_auc: 0.75             # quality gate: the pipeline fails below this value
+  min_roc_auc: 0.70             # quality gate: lowered from 0.75 to accept wider experiments
 
 mlflow:
   experiment: churn

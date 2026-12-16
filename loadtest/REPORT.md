@@ -24,3 +24,15 @@ flat (one CPU core, GIL) and every extra user only adds queueing: the p50 goes f
 - `kubectl rollout undo` brings back version 2 (checked through the Service).
 - HPA under load: 2 -> 4 -> 6 replicas in about 45 s (CPU 361 % of the request at peak),
   then capped at `maxReplicas: 6` around 190 %: on one node the pods share 4 vCPUs.
+
+## Capstone track G: `make k8s-demo` (2026-12-16, 13:28-13:39)
+
+Registry models this time: `churn-api:v2` (v2, data-v1) then `churn-api:v3` (v3, data-v2),
+in-cluster load of 240 s with 12 threads, rolling update started 20 s into the load.
+
+- Rolling update v2 -> v3 under load: `requests ok=82358 failed=0 by model version={'2': 10166, '3': 72192}`.
+- HPA: 2 -> 4 replicas (CPU 310 %), then 6 replicas 15 s later, plateau at 6 (~190 %).
+- Scale-down, not checked in Lab 3.4: the load ended at 13:33:36, CPU fell to 1 % at
+  13:34:36, and the HPA went back to 2 replicas at 13:39:09, i.e. after the default
+  5-minute stabilization window (it avoids flapping when the load comes back).
+- `kubectl rollout undo` then served `{"version":2,...}` again through the Service.

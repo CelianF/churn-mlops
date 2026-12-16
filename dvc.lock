@@ -44,8 +44,8 @@ stages:
       size: 5051
     - path: src/churn/train.py
       hash: md5
-      md5: b970105c482d77b6a9f57ca4ee6b5058
-      size: 1615
+      md5: 7ffe9e1d49dde4d376413f577b37ec25
+      size: 1618
     params:
       params.yaml:
         seed: 42
@@ -75,8 +75,8 @@ stages:
       size: 5730507
     - path: src/churn/evaluate.py
       hash: md5
-      md5: 4c185023295df9c5e21bae4d013b0158
-      size: 2216
+      md5: 916d4cc3e128b21f3ba30e79db670d2e
+      size: 2219
     params:
       params.yaml:
         evaluate:

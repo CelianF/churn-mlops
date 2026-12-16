@@ -20,6 +20,7 @@ reports/*
 
 # Model exported from the registry for the serving image (rebuilt with "make export")
 models/champion/
+models/legacy/
 # Simulated production traffic and its labels (Step 7, Day 4): generated, never committed
 data/production/
 

@@ -44,7 +44,23 @@ docker-build: ## Build the serving image with the champion model
 docker-run: ## Run the serving image on port 8000
 	docker run --rm -p 8000:8000 churn-api:local
 
+# logs/ must exist before the bind mount of docker-compose.yml.
+up: ## Start API + Prometheus + Grafana
+	mkdir -p logs
+	docker compose up --build -d   # rebuild the API image if needed, run in the background
+
+down: ## Stop the stack
+	docker compose down            # stop and remove the containers (the data of logs/ stays)
+
 # lint only reports; format fixes what can be fixed automatically.
+simulate: ## Send a normal week (seed 7) and a drifted week (seed 8) to the API
+	uv run python -m churn.simulate --n 600 --drift 0.0 --seed 7
+	uv run python -m churn.simulate --n 600 --drift 1.0 --seed 8
+
+drift: ## Drift and performance report on the drifted week (after make simulate)
+	uv run python -m churn.monitoring --current data/production/labeled_8.csv \
+		--model models/champion/model.joblib --multivariate --out reports/drift-week8.json
+
 lint: ## Check style and common bugs
 	uv run ruff check .
 	uv run ruff format --check .   # --check: list the files to reformat, change nothing
@@ -57,4 +73,4 @@ test: ## Run the test suite
 	uv run pytest                  # the configuration is in pyproject.toml
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline mlflow-ui tune register promote export serve docker-build docker-run lint format test
+.PHONY: help install data pipeline mlflow-ui tune register promote export serve docker-build docker-run up down simulate drift lint format test

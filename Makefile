@@ -33,6 +33,10 @@ export: ## Export @champion to models/champion for the serving image
 	@# --alias: which version to export; --out: the folder the serving image copies.
 	uv run python -m churn.registry export --alias champion --out models/champion
 
+serve: ## Run the API locally with auto-reload on http://localhost:8000/docs
+	MODEL_PATH=models/champion/model.joblib PREDICTION_LOG=logs/predictions.jsonl \
+	uv run uvicorn churn.api:app --reload --port 8000
+
 # lint only reports; format fixes what can be fixed automatically.
 lint: ## Check style and common bugs
 	uv run ruff check .
@@ -46,4 +50,4 @@ test: ## Run the test suite
 	uv run pytest                  # the configuration is in pyproject.toml
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline mlflow-ui tune register promote export lint format test
+.PHONY: help install data pipeline mlflow-ui tune register promote export serve lint format test

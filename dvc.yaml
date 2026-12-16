@@ -25,8 +25,11 @@ stages:
     params:
       - seed
       - train                               # model choice and hyperparameters
+      - mlflow
     outs:
       - models/model.joblib
+      - models/metadata.json:
+          cache: false                      # small text file: kept in Git, readable in reviews
 
   evaluate:
     cmd: python -m churn.evaluate           # exits 1 when the quality gate fails

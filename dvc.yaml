@@ -1,0 +1,41 @@
+# The training workflow as a DAG of three stages. For each stage DVC hashes the declared
+# deps and params; if nothing changed since dvc.lock, the stage is skipped and its outputs
+# are restored from the cache. Every file a stage reads MUST be listed, or DVC will skip it
+# when that file changes.
+stages:
+  prepare:
+    cmd: python -m churn.prepare            # run inside the project venv: "uv run dvc repro"
+    deps:
+      - data/raw/customers.csv              # the DVC-tracked CRM export
+      - src/churn/prepare.py                # its own code is a dependency too
+      - src/churn/schema.py                 # changing the contract re-runs the stage
+    params:
+      - seed                                # keys of params.yaml this stage reads
+      - data
+    outs:
+      - data/processed/train.csv            # cached by DVC, ignored by Git
+      - data/processed/test.csv
+
+  train:
+    cmd: python -m churn.train
+    deps:
+      - data/processed/train.csv
+      - src/churn/features.py
+      - src/churn/train.py
+    params:
+      - seed
+      - train                               # model choice and hyperparameters
+    outs:
+      - models/model.joblib
+
+  evaluate:
+    cmd: python -m churn.evaluate           # exits 1 when the quality gate fails
+    deps:
+      - data/processed/test.csv
+      - models/model.joblib
+      - src/churn/evaluate.py
+    params:
+      - evaluate                            # threshold and min_roc_auc
+    metrics:
+      - reports/metrics.json:
+          cache: false                      # compared with "dvc metrics diff" between commits

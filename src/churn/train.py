@@ -1,4 +1,4 @@
-"""Train the churn model (Day 1 version: no tracking yet).
+"""Stage 2 of the pipeline: train the model (tracking is added in Lab 2.2).
 
 python -m churn.train
 """
@@ -6,34 +6,40 @@ python -m churn.train
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import joblib
 import pandas as pd
-from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import Pipeline
 
 from churn.config import load_params
 from churn.features import build_pipeline, split_xy
 
+MODEL_DIR = Path("models")
+
+
+def train_model(train: pd.DataFrame, params: dict[str, Any]) -> tuple[Pipeline, float]:
+    """Fit the pipeline on ``train``; return it with its 5-fold cross-validated ROC AUC."""
+    X, y = split_xy(train)
+    pipeline = build_pipeline(params["train"], params["seed"])
+    # Cross-validation on the training set only: the test set stays untouched for the
+    # final evaluation. shuffle + random_state make the folds reproducible.
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=params["seed"])
+    cv_auc = cross_val_score(pipeline, X, y, cv=cv, scoring="roc_auc").mean()
+    # cross_val_score fits copies: fit the real pipeline on all the training data.
+    pipeline.fit(X, y)
+    return pipeline, float(cv_auc)
+
 
 def main() -> None:
     params = load_params()
-    processed = Path(params["data"]["processed_dir"])
-    # split_xy keeps only the declared FEATURES: customer_id never reaches the model.
-    X_train, y_train = split_xy(pd.read_csv(processed / "train.csv"))
-    X_test, y_test = split_xy(pd.read_csv(processed / "test.csv"))
-
-    # The whole preprocessing is inside the pipeline: it learns from the training data only.
-    pipeline = build_pipeline(params["train"], params["seed"])
-    pipeline.fit(X_train, y_train)
-
-    proba = pipeline.predict_proba(X_test)[:, 1]  # column 1 = probability of churn
-    roc_auc = roc_auc_score(y_test, proba)  # ranking quality, threshold-free
-    accuracy = accuracy_score(y_test, proba >= 0.5)
-    baseline = 1 - y_test.mean()  # accuracy of "nobody churns": the bar to beat
-
-    Path("models").mkdir(exist_ok=True)
-    joblib.dump(pipeline, "models/model.joblib")  # one file: preprocessing + model
-    print(f"train: roc_auc={roc_auc:.4f} accuracy={accuracy:.4f} (baseline {baseline:.4f})")
+    train = pd.read_csv(Path(params["data"]["processed_dir"]) / "train.csv")
+    pipeline, cv_auc = train_model(train, params)
+    # The declared output of the "train" stage in dvc.yaml.
+    MODEL_DIR.mkdir(exist_ok=True)
+    joblib.dump(pipeline, MODEL_DIR / "model.joblib")
+    print(f"train: {params['train']['model']} cv_roc_auc={cv_auc:.4f}")
 
 
 if __name__ == "__main__":

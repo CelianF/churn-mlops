@@ -19,6 +19,9 @@ pipeline: ## Run the DVC pipeline: prepare, train and evaluate
 mlflow-ui: ## Open the MLflow UI on http://localhost:5000
 	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 
+tune: ## Hyperparameter search with Optuna (20 trials)
+	uv run python -m churn.tune --trials 20
+
 # lint only reports; format fixes what can be fixed automatically.
 lint: ## Check style and common bugs
 	uv run ruff check .
@@ -32,4 +35,4 @@ test: ## Run the test suite
 	uv run pytest                  # the configuration is in pyproject.toml
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline mlflow-ui lint format test
+.PHONY: help install data pipeline mlflow-ui tune lint format test

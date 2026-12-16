@@ -18,6 +18,8 @@ train = [
     "dvc>=3.50",
     "matplotlib>=3.8",
     "mlflow>=3.18",
+    "optuna>=4.0",
+    "shap>=0.46",
 ]
 
 # How to build the package: uv installs it in the environment ("editable"), so

@@ -1,0 +1,16 @@
+# Runs before every commit: "uv run pre-commit install" once, then it is automatic.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0                      # pinned: every laptop runs the same checks
+    hooks:
+      - id: trailing-whitespace       # remove spaces at the end of lines
+      - id: end-of-file-fixer         # exactly one newline at the end of each file
+      - id: check-yaml                # a broken YAML file never reaches the repository
+      - id: check-added-large-files   # data belongs in DVC, not in Git
+        args: ["--maxkb=500"]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.0
+    hooks:
+      - id: ruff-check                # lint, fixing what can be fixed automatically
+        args: [--fix]
+      - id: ruff-format               # format the code

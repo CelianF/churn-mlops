@@ -47,8 +47,10 @@ RAW_SCHEMA = pa.DataFrameSchema(
 # The same contract for scoring: no label yet.
 SCORING_SCHEMA = RAW_SCHEMA.remove_columns(["churn"]).set_name("scoring_customers")
 
+
 class BatchError(ValueError):
     """The batch as a whole is unusable (too small, too empty): stop, do not quarantine."""
+
 
 def check_batch(df: pd.DataFrame, min_rows: int = 100, max_missing: float = 0.05) -> None:
     """Checks on the whole batch, that a row-level schema cannot express."""
@@ -59,6 +61,7 @@ def check_batch(df: pd.DataFrame, min_rows: int = 100, max_missing: float = 0.05
     too_empty = missing[missing > max_missing]  # the columns above 5 % of missing values
     if not too_empty.empty:
         raise BatchError(f"columns too empty: {too_empty.round(3).to_dict()}")
+
 
 def quarantine(
     df: pd.DataFrame, schema: pa.DataFrameSchema = SCORING_SCHEMA

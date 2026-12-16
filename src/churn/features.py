@@ -27,6 +27,7 @@ CATEGORICAL_FEATURES = ["contract", "payment_method", "internet_service"]
 BINARY_FEATURES = ["is_senior"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES + BINARY_FEATURES
 
+
 class RatioFeatures(BaseEstimator, TransformerMixin):
     """Fill missing total charges, then add two domain features: average monthly spend
     and support calls per year of tenure.
@@ -57,6 +58,7 @@ class RatioFeatures(BaseEstimator, TransformerMixin):
         )  # support intensity, whatever the tenure
         return X
 
+
 def build_preprocessor() -> ColumnTransformer:
     """Scale the numbers, one-hot encode the categories, keep the binary flag as is."""
     # The raw numbers plus the two columns created by RatioFeatures.
@@ -73,6 +75,7 @@ def build_preprocessor() -> ColumnTransformer:
         ]
     )
 
+
 def build_model(train_params: dict[str, Any], seed: int) -> BaseEstimator:
     """The classifier named in params.yaml, with its hyperparameters and the seed."""
     name = train_params["model"]
@@ -86,6 +89,7 @@ def build_model(train_params: dict[str, Any], seed: int) -> BaseEstimator:
     # A typo in params.yaml fails loudly, with the bad name.
     raise ValueError(f"unknown model: {name!r}")
 
+
 def build_pipeline(train_params: dict[str, Any], seed: int) -> Pipeline:
     """Raw columns in, churn probability out: one object for training and serving."""
     return Pipeline(
@@ -95,6 +99,7 @@ def build_pipeline(train_params: dict[str, Any], seed: int) -> Pipeline:
             ("model", build_model(train_params, seed)),  # 3. the classifier
         ]
     )
+
 
 def split_xy(df: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]:
     """Keep only the model features (the id never reaches the model)."""

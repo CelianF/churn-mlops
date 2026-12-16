@@ -14,6 +14,7 @@ from sklearn.metrics import accuracy_score, roc_auc_score
 from churn.config import load_params
 from churn.features import build_pipeline, split_xy
 
+
 def main() -> None:
     params = load_params()
     processed = Path(params["data"]["processed_dir"])
@@ -33,6 +34,7 @@ def main() -> None:
     Path("models").mkdir(exist_ok=True)
     joblib.dump(pipeline, "models/model.joblib")  # one file: preprocessing + model
     print(f"train: roc_auc={roc_auc:.4f} accuracy={accuracy:.4f} (baseline {baseline:.4f})")
+
 
 if __name__ == "__main__":
     main()

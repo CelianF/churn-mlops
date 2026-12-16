@@ -13,6 +13,7 @@ from sklearn.model_selection import train_test_split
 from churn.config import load_params
 from churn.schema import RAW_SCHEMA
 
+
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     """Drop duplicate customers (the same id exported twice by the CRM).
 
@@ -23,11 +24,13 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     # would be optimistic (leakage). keep="first" is the pandas default.
     return df.drop_duplicates(subset="customer_id").reset_index(drop=True)
 
+
 def split(df: pd.DataFrame, test_size: float, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Stratified split: train and test keep the same churn rate."""
     # random_state makes the split reproducible; stratify keeps 27 % of churners on both
     # sides, so that a lucky split cannot flatter the test metrics.
     return train_test_split(df, test_size=test_size, random_state=seed, stratify=df["churn"])
+
 
 def main() -> None:
     # Every path and value comes from params.yaml, never from the code.
@@ -45,6 +48,7 @@ def main() -> None:
     test.to_csv(out / "test.csv", index=False)
     # One summary line: what DVC and CI show in their logs.
     print(f"prepare: {len(raw)} raw rows, train {len(train)}, test {len(test)}")
+
 
 if __name__ == "__main__":
     main()
